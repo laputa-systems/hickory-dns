@@ -26,6 +26,13 @@ and public-network exclusions passed all 226 protocol tests and 66 resolver
 tests. One resolver test was ignored and 28 were filtered. The test count
 differs because the resolver has platform-specific tests.
 
+On ARM64 Linux musl, the same test selection passed 226 protocol and 71 resolver
+tests. One resolver test was ignored and 28 were filtered. The test binaries
+were cross-built on x86-64 Linux and executed in a network-disabled native ARM64
+VM. Their SHA-256 values were `f7ac66bef5c5ad669c5a9017a0ffeedcf63a1c4eb6f0fb0cb12ed72112b1ee27`
+for proto and `583147d6294627c185c55b338a8f5c0aeea42ec38c2453969692e1c4587ad83d`
+for resolver. Both checksums matched inside the VM.
+
 Smolith's test-only runtime and packaged dependency proof is recorded at
 [`214bb8d64`](https://github.com/laputa-systems/smolith/commit/214bb8d64).
 The proof disables resolver default features without enabling `system-config`.
@@ -37,5 +44,4 @@ use its system resolver.
 
 The test-only runtime proof is not a release or production adapter. Secure
 transports, DNSSEC and downstream consumer integrations require their own
-qualification. Fork-owned protocol and resolver tests on ARM64 Linux musl remain
-open. Release publication and a production DNS switch are pending.
+qualification. Release publication and a production DNS switch are pending.
