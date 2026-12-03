@@ -21,6 +21,11 @@ were obtained from crates.io because the configured Stuff index did not contain
 the locked `aws-lc-rs` version. That optional package is not in the candidate
 production graph.
 
+On native macOS ARM64, the same source, lock, compiler date, feature selection
+and public-network exclusions passed all 226 protocol tests and 66 resolver
+tests. One resolver test was ignored and 28 were filtered. The test count
+differs because the resolver has platform-specific tests.
+
 Smolith's test-only runtime and packaged dependency proof is recorded at
 [`214bb8d64`](https://github.com/laputa-systems/smolith/commit/214bb8d64).
 The proof disables resolver default features without enabling `system-config`.
@@ -32,6 +37,5 @@ use its system resolver.
 
 The test-only runtime proof is not a release or production adapter. Secure
 transports, DNSSEC and downstream consumer integrations require their own
-qualification. Fork-owned protocol and resolver tests on macOS ARM64 and ARM64
-Linux musl remain open. Release publication and a production DNS switch are
-pending.
+qualification. Fork-owned protocol and resolver tests on ARM64 Linux musl remain
+open. Release publication and a production DNS switch are pending.
