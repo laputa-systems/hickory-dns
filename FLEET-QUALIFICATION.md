@@ -1,0 +1,37 @@
+# Fleet DNS qualification
+
+The selected source is the owned fork's `v0.26.3` tag at
+`bd37cafbdd86112a6da32878f8c9bab22e14377e`. Fleet tracking follows
+`hickory-dns/hickory-dns` by merge, as declared in Stuff's
+`fleet/upgrades.toml`. The fleet promotion mode is a Git pin.
+
+The candidate resolver graph disables default features and enables `system-config`.
+It selects Hickory resolver, net and proto from that revision. It does not select
+Tokio, TLS or DNSSEC. Linux selects `resolv-conf`; Darwin also selects
+`system-configuration`. Tests have a separate dependency graph. Hickory's
+test support enables Tokio for its own test cases.
+
+On x86-64 Linux musl, the September 15 nightly compiled the fork's locked
+`hickory-proto` and `hickory-resolver` library tests with resolver
+`system-config` enabled. All 226 protocol tests and 71 local resolver tests
+passed. One resolver test was ignored and 28 were filtered. The run had no
+network access and excluded tests that query public resolvers. The resolver
+test fixtures came from the pinned source tree. The locked test dependencies
+were obtained from crates.io because the configured Stuff index did not contain
+the locked `aws-lc-rs` version. That optional package is not in the candidate
+production graph.
+
+Smolith's test-only runtime and packaged dependency proof is recorded at
+[`214bb8d64`](https://github.com/laputa-systems/smolith/commit/214bb8d64).
+The proof disables resolver default features without enabling `system-config`.
+It exercised UDP, UDP-to-TCP fallback with an explicit local TCP bind, a
+deadline, and cancellation with task teardown. The four peer cases passed on
+x86-64 Linux musl, macOS ARM64 and ARM64 Linux musl. The Linux ARM64 test
+binary was cross-built and executed natively. Production h12tiny continues to
+use its system resolver.
+
+The test-only runtime proof is not a release or production adapter. Secure
+transports, DNSSEC and downstream consumer integrations require their own
+qualification. Fork-owned protocol and resolver tests on macOS ARM64 and ARM64
+Linux musl remain open. Release publication and a production DNS switch are
+pending.
