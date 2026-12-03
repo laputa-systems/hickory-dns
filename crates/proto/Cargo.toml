@@ -1,12 +1,12 @@
 [package]
-name = "hickory-proto"
+name = "laputa-hickory-proto"
 
 description = """
 hickory-proto is a safe and secure low-level DNS library. This is the foundational DNS protocol
 library used by the other higher-level Hickory DNS crates.
 """
 
-documentation = "https://docs.rs/hickory-proto"
+documentation = "https://docs.rs/laputa-hickory-proto"
 readme = "README.md"
 
 version.workspace = true
@@ -18,6 +18,9 @@ repository.workspace = true
 keywords.workspace = true
 categories.workspace = true
 license.workspace = true
+
+[lib]
+name = "hickory_proto"
 
 [features]
 std = [

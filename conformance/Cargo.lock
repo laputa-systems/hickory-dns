@@ -297,8 +297,8 @@ version = "0.1.0"
 dependencies = [
  "dns-test",
  "futures",
- "hickory-net",
- "hickory-proto",
+ "laputa-hickory-net",
+ "laputa-hickory-proto",
  "test-support",
  "time",
  "tokio",
@@ -667,76 +667,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 
 [[package]]
-name = "hickory-net"
-version = "0.26.3"
-dependencies = [
- "async-trait",
- "aws-lc-rs",
- "bitflags",
- "cfg-if",
- "data-encoding",
- "futures-channel",
- "futures-io",
- "futures-util",
- "hickory-proto",
- "idna",
- "ipnet",
- "jni",
- "lru-cache",
- "parking_lot",
- "rand 0.10.1",
- "ring",
- "rustls-pki-types",
- "thiserror",
- "time",
- "tinyvec",
- "tokio",
- "tracing",
- "url",
-]
-
-[[package]]
-name = "hickory-proto"
-version = "0.26.3"
-dependencies = [
- "aws-lc-rs",
- "bitflags",
- "data-encoding",
- "idna",
- "ipnet",
- "jni",
- "once_cell",
- "prefix-trie",
- "rand 0.10.1",
- "ring",
- "rustls-pki-types",
- "thiserror",
- "time",
- "tinyvec",
- "tracing",
- "url",
-]
-
-[[package]]
-name = "hickory-resolver"
-version = "0.26.3"
-dependencies = [
- "cfg-if",
- "futures-util",
- "hickory-net",
- "hickory-proto",
- "ipnet",
- "moka",
- "once_cell",
- "parking_lot",
- "rand 0.10.1",
- "smallvec",
- "thiserror",
- "tokio",
- "tracing",
-]
-
-[[package]]
 name = "icu_collections"
 version = "2.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -945,6 +875,76 @@ checksum = "2964e92d1d9dc3364cae4d718d93f227e3abb088e747d92e0395bfdedf1c12ca"
 dependencies = [
  "once_cell",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "laputa-hickory-net"
+version = "0.26.3"
+dependencies = [
+ "async-trait",
+ "aws-lc-rs",
+ "bitflags",
+ "cfg-if",
+ "data-encoding",
+ "futures-channel",
+ "futures-io",
+ "futures-util",
+ "idna",
+ "ipnet",
+ "jni",
+ "laputa-hickory-proto",
+ "lru-cache",
+ "parking_lot",
+ "rand 0.10.1",
+ "ring",
+ "rustls-pki-types",
+ "thiserror",
+ "time",
+ "tinyvec",
+ "tokio",
+ "tracing",
+ "url",
+]
+
+[[package]]
+name = "laputa-hickory-proto"
+version = "0.26.3"
+dependencies = [
+ "aws-lc-rs",
+ "bitflags",
+ "data-encoding",
+ "idna",
+ "ipnet",
+ "jni",
+ "once_cell",
+ "prefix-trie",
+ "rand 0.10.1",
+ "ring",
+ "rustls-pki-types",
+ "thiserror",
+ "time",
+ "tinyvec",
+ "tracing",
+ "url",
+]
+
+[[package]]
+name = "laputa-hickory-resolver"
+version = "0.26.3"
+dependencies = [
+ "cfg-if",
+ "futures-util",
+ "ipnet",
+ "laputa-hickory-net",
+ "laputa-hickory-proto",
+ "moka",
+ "once_cell",
+ "parking_lot",
+ "rand 0.10.1",
+ "smallvec",
+ "thiserror",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]
@@ -1682,8 +1682,8 @@ dependencies = [
  "clap",
  "data-encoding",
  "futures",
- "hickory-net",
- "hickory-proto",
+ "laputa-hickory-net",
+ "laputa-hickory-proto",
  "time",
  "tokio",
 ]
@@ -1694,9 +1694,9 @@ version = "0.26.3"
 dependencies = [
  "bytes",
  "futures-util",
- "hickory-net",
- "hickory-proto",
- "hickory-resolver",
+ "laputa-hickory-net",
+ "laputa-hickory-proto",
+ "laputa-hickory-resolver",
  "metrics",
  "metrics-util",
  "tokio",
