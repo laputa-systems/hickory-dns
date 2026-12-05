@@ -48,7 +48,7 @@ jobs:
         run: just all-features
 
       - name: just test-docs
-        if: ${{ !cancelled() && matrix.os != 'windows-latest' }} # uses all features, avoid openssl
+        if: ${{ !cancelled() && matrix.os != 'windows-latest' }}
         run: just test-docs
 
   wasm:
@@ -63,7 +63,7 @@ jobs:
           targets: wasm32-wasip1
 
       - name: check
-        run: cargo check -p hickory-proto --target wasm32-wasip1 --no-default-features --features=std
+        run: cargo check -p laputa-hickory-proto --target wasm32-wasip1 --no-default-features --features=std
 
   ## Measure test coverage, only on linux.
   code-coverage:
@@ -295,4 +295,4 @@ jobs:
         run: just cross-build ${{ matrix.target }}
 
       - name: Test android implementation
-        run: just cross-test ${{ matrix.target }} hickory-resolver
+        run: just cross-test ${{ matrix.target }} laputa-hickory-resolver

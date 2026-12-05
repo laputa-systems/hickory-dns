@@ -8,8 +8,8 @@ version = "0.1.0"
 [dependencies]
 dns-test = { path = "../dns-test" }
 futures = { version = "0.3.5", default-features = false }
-hickory-net = { path = "../../crates/net", features = ["dnssec-ring", "tokio"] }
-hickory-proto = { path = "../../crates/proto", features = ["dnssec-ring"] }
+hickory-net = { package = "laputa-hickory-net", path = "../../crates/net", features = ["dnssec-ring", "tokio"] }
+hickory-proto = { package = "laputa-hickory-proto", path = "../../crates/proto", features = ["dnssec-ring"] }
 test-support.path = "../../tests/test-support"
 time = "0.3"
 tokio = "1.21"

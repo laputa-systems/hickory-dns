@@ -1,12 +1,12 @@
 [package]
-name = "hickory-net"
+name = "laputa-hickory-net"
 
 description = """
 hickory-net is a safe and secure low-level DNS library. This is the foundational DNS protocol
 library used by the other higher-level Hickory DNS crates.
 """
 
-documentation = "https://docs.rs/hickory-net"
+documentation = "https://docs.rs/laputa-hickory-net"
 readme = "README.md"
 
 version.workspace = true
