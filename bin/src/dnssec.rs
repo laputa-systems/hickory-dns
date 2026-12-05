@@ -177,8 +177,6 @@ mod tests {
 
     #[test]
     fn pkcs8_pem_key() {
-        // OpenSSL 3 generates PKCS#8-encoded RSA keys by default
-        // `openssl genrsa 2048`
         key_from_file(
             Path::new("tests/test-data/rsa-2048-pkcs8.pem"),
             Algorithm::RSASHA256,
@@ -188,8 +186,7 @@ mod tests {
 
     #[test]
     fn pkcs1_pem_key() {
-        // OpenSSL 1 used to generate PKCS#1-encoded RSA keys by default
-        // OpenSSL 3 does not anymore, but you can still generate them with ssh-keygen
+        // PKCS#1-encoded RSA key, generated with ssh-keygen
         // `ssh-keygen -t rsa -b 2048 -o -a 100 -f test-data/rsa-2048-pkcs1.pem -m PEM`
         key_from_file(
             Path::new("tests/test-data/rsa-2048-pkcs1.pem"),

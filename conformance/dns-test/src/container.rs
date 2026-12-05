@@ -293,6 +293,10 @@ impl Container {
     }
 
     pub fn cp(&self, path_in_container: &str, file_contents: &str) -> Result<(), Error> {
+        self.cp_bytes(path_in_container, file_contents.as_bytes())
+    }
+
+    pub fn cp_bytes(&self, path_in_container: &str, file_contents: &[u8]) -> Result<(), Error> {
         const CHMOD_RW_EVERYONE: &str = "666";
 
         let mut temp_file = NamedTempFile::new()?;

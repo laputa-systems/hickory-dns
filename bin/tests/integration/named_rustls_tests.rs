@@ -30,7 +30,7 @@ async fn test_example_tls_toml_startup() {
     println!("using server src path: {server_path}");
     let ca_cert = prepare_certificates(&server_path);
 
-    let server = TestServer::start("dns_over_tls_rustls_and_openssl.toml");
+    let server = TestServer::start("dns_over_tls_rustls.toml");
     let tls_port = server.ports.get_v4(Protocol::Tls);
 
     let addr = SocketAddr::from((Ipv4Addr::LOCALHOST, tls_port.expect("no tls_port")));
