@@ -26,10 +26,10 @@ license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
 # hickory
-hickory-net = { package = "laputa-hickory-net", version = "0.26.3", path = "crates/net", default-features = false }
-hickory-resolver = { package = "laputa-hickory-resolver", version = "0.26.3", path = "crates/resolver", default-features = false }
+hickory-net = { package = "laputa-hickory-net", version = "0.26.3", path = "crates/net", registry = "mycrates", default-features = false }
+hickory-resolver = { package = "laputa-hickory-resolver", version = "0.26.3", path = "crates/resolver", registry = "mycrates", default-features = false }
 hickory-server = { version = "0.26.3", path = "crates/server", default-features = false }
-hickory-proto = { package = "laputa-hickory-proto", version = "0.26.3", path = "crates/proto", default-features = false, features = ["std"] }
+hickory-proto = { package = "laputa-hickory-proto", version = "0.26.3", path = "crates/proto", registry = "mycrates", default-features = false, features = ["std"] }
 test-support.path = "tests/test-support"
 
 
