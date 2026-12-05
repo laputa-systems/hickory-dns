@@ -306,7 +306,7 @@ pub trait SigningKey: Send + Sync + 'static {
 pub enum KeyFormat {
     /// A der encoded key
     Der,
-    /// A pem encoded key, the default of OpenSSL
+    /// A pem encoded key
     Pem,
     /// Pkcs8, a pkcs8 formatted private key
     Pkcs8,

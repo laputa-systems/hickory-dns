@@ -48,7 +48,7 @@ jobs:
         run: just all-features
 
       - name: just test-docs
-        if: ${{ !cancelled() && matrix.os != 'windows-latest' }} # uses all features, avoid openssl
+        if: ${{ !cancelled() && matrix.os != 'windows-latest' }}
         run: just test-docs
 
   wasm:
