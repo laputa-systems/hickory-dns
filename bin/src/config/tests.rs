@@ -257,7 +257,7 @@ define_test_config!(consulting_blocklist);
 #[cfg(feature = "__https")]
 define_test_config!(dns_over_https);
 #[cfg(feature = "__tls")]
-define_test_config!(dns_over_tls_rustls_and_openssl);
+define_test_config!(dns_over_tls_rustls);
 #[cfg(all(feature = "__dnssec", feature = "sqlite"))]
 define_test_config!(dnssec_with_update);
 define_test_config!(example);
