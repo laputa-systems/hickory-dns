@@ -1,8 +1,6 @@
-.DEFAULT_GOAL := help
-
-.PHONY: help
-help:
-	@printf '%s\n' 'make clean: remove local build outputs'
+.PHONY: test
+test:
+	cargo test --locked --workspace --all-targets
 
 .PHONY: clean
 clean:
