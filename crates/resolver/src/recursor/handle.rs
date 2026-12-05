@@ -935,6 +935,7 @@ impl RequestLimits {
     }
 
     fn try_charge_query(&self, query: &Query) -> Result<(), RecursorError> {
+        #[expect(deprecated)]
         if self
             .req_query_count
             .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| {

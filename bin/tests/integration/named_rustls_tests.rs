@@ -28,7 +28,7 @@ use hickory_net::xfer::Protocol;
 async fn test_example_tls_toml_startup() {
     subscribe();
 
-    let server = TestServer::start("dns_over_tls_rustls_and_openssl.toml");
+    let server = TestServer::start("dns_over_tls_rustls.toml");
     let mut cert_der = vec![];
     let tls_port = server.ports.get_v4(Protocol::Tls);
     let server_path = env::var("TDNS_WORKSPACE_ROOT").unwrap_or_else(|_| "..".to_owned());

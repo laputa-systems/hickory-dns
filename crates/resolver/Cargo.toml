@@ -1,12 +1,12 @@
 [package]
-name = "hickory-resolver"
+name = "laputa-hickory-resolver"
 
 description = """
 hickory-resolver is a safe and secure DNS stub resolver library intended to be a high-level library
 for DNS record resolution.
 """
 
-documentation = "https://docs.rs/hickory-resolver"
+documentation = "https://docs.rs/laputa-hickory-resolver"
 readme = "README.md"
 
 version.workspace = true
@@ -18,6 +18,9 @@ repository.workspace = true
 keywords.workspace = true
 categories.workspace = true
 license.workspace = true
+
+[lib]
+name = "hickory_resolver"
 
 [features]
 default = ["system-config", "tokio"]

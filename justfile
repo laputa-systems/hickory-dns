@@ -28,32 +28,32 @@ all-features: (default "--all-features")
 no-default-features: (default "--no-default-features")
 
 # Check, build, and test all crates with no-default-features, but with std features enabled
-std: (default "--no-default-features" "--ignore=\\{hickory-proto\\}")
-    cargo {{MSRV}} test --locked --package hickory-proto --no-default-features --features="std"
+std: (default "--no-default-features" "--ignore=\\{laputa-hickory-proto\\}")
+    cargo {{MSRV}} test --locked --package laputa-hickory-proto --no-default-features --features="std"
 
 # Check, build, and test all crates with tls-aws-lc-rs enabled
-tls-aws-lc-rs: (default "--features=tls-aws-lc-rs" "--ignore=\\{hickory-proto,test-support\\}")
+tls-aws-lc-rs: (default "--features=tls-aws-lc-rs" "--ignore=\\{laputa-hickory-proto,test-support\\}")
 
 # Check, build, and test all crates with https-aws-lc-rs enabled
-https-aws-lc-rs: (default "--features=https-aws-lc-rs" "--ignore=\\{hickory-proto,test-support\\}")
+https-aws-lc-rs: (default "--features=https-aws-lc-rs" "--ignore=\\{laputa-hickory-proto,test-support\\}")
 
 # Check, build, and test all crates with quic-aws-lc-rs enabled
-quic-aws-lc-rs: (default "--features=quic-aws-lc-rs" "--ignore=\\{hickory-proto,test-support\\}")
+quic-aws-lc-rs: (default "--features=quic-aws-lc-rs" "--ignore=\\{laputa-hickory-proto,test-support\\}")
 
 # Check, build, and test all crates with h3-aws-lc-rs enabled
-h3-aws-lc-rs: (default "--features=h3-aws-lc-rs" "--ignore=\\{hickory-proto,hickory-dns,hickory-client,test-support\\}")
+h3-aws-lc-rs: (default "--features=h3-aws-lc-rs" "--ignore=\\{laputa-hickory-proto,hickory-dns,hickory-client,test-support\\}")
 
 # Check, build, and test all crates with tls-ring enabled
-tls-ring: (default "--features=tls-ring" "--ignore=\\{hickory-proto,test-support\\}")
+tls-ring: (default "--features=tls-ring" "--ignore=\\{laputa-hickory-proto,test-support\\}")
 
 # Check, build, and test all crates with https-ring enabled
-https-ring: (default "--features=https-ring" "--ignore=\\{hickory-proto,test-support\\}")
+https-ring: (default "--features=https-ring" "--ignore=\\{laputa-hickory-proto,test-support\\}")
 
 # Check, build, and test all crates with quic-ring enabled
-quic-ring: (default "--features=quic-ring" "--ignore=\\{hickory-proto,test-support\\}")
+quic-ring: (default "--features=quic-ring" "--ignore=\\{laputa-hickory-proto,test-support\\}")
 
 # Check, build, and test all crates with h3-ring enabled
-h3-ring: (default "--features=h3-ring" "--ignore=\\{hickory-proto,hickory-dns,hickory-client,test-support\\}")
+h3-ring: (default "--features=h3-ring" "--ignore=\\{laputa-hickory-proto,hickory-dns,hickory-client,test-support\\}")
 
 # Check, build, and test all crates with dnssec-aws-lc-rs enabled
 dnssec-aws-lc-rs: (default "--features=dnssec-aws-lc-rs" "--ignore=\\{test-support\\}")
@@ -278,7 +278,7 @@ ede-dot-com-ignored:
 
 # builds no-std variant for aarch64-unknown-none
 proto-aarch64-none:
-    cargo build --package hickory-proto -v --lib --target aarch64-unknown-none --no-default-features --features=no-std-rand
+    cargo build --package laputa-hickory-proto -v --lib --target aarch64-unknown-none --no-default-features --features=no-std-rand
 
 # builds hickory for a target
 cross-build target:

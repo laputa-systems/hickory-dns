@@ -1,7 +1,7 @@
 use core::sync::atomic::{self, AtomicUsize};
 use std::{collections::HashMap, fmt, net::Ipv4Addr, path::PathBuf, rc::Rc};
 
-use rcgen::CertifiedKey;
+use rcgen::{CertifiedKey, KeyPair, PKCS_RSA_SHA256, RsaKeySize};
 use serde::Serialize;
 
 use crate::container::{Child, Container, Network};
@@ -612,22 +612,9 @@ impl NameServer<Signed> {
             // FIXME: Given that hickory doesn't support the key format produced by
             // `ldns-keygen` we generate a new zsk from scratch. This is fine as long as we
             // don't compare signatures in any of the conformance tests.
-            let zsk = container.stdout(&["openssl", "genpkey", "-algorithm", "RSA"])?;
-            container.cp(&zsk_private_path(), &zsk)?;
-            container.status_ok(&[
-                "openssl",
-                "pkcs8",
-                "-topk8",
-                "-nocrypt",
-                "-inform",
-                "pem",
-                "-in",
-                &zsk_private_path(),
-                "-outform",
-                "der",
-                "-out",
-                &zsk_pkcs8_path(),
-            ])?;
+            let zsk = KeyPair::generate_rsa_for(&PKCS_RSA_SHA256, RsaKeySize::_2048)?;
+            container.cp(&zsk_private_path(), &zsk.serialize_pem())?;
+            container.cp_bytes(&zsk_pkcs8_path(), zsk.serialize_der().as_slice())?;
         } else {
             container.cp(&zone_file_path(), &state.signed.to_string())?;
         }

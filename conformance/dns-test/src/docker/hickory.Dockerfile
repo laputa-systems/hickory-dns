@@ -30,15 +30,12 @@ FROM debian:bookworm-slim AS final
 # - bind9-utils is needed for dnssec-signzone, which is used to sign zones using
 #   NSEC3 Opt-Out.
 # - tshark is needed for packet captures.
-# - openssl is needed to generate a keypair to be used in Hickory DNS's name
-#   server configuration.
 # - ca-certificates is needed for the resolver to load system roots for the tls feature.
 RUN apt-get update && \
     apt-get install -y \
     ldnsutils \
     bind9-utils \
     tshark \
-    openssl \
     ca-certificates
 
 COPY --from=builder /usr/src/hickory/target/debug/hickory-dns /usr/bin/
