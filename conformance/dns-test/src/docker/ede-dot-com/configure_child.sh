@@ -1,6 +1,10 @@
 #!/bin/bash
 set -e
 
+sed_inplace() {
+    sed "$1" "$2" > "$2.tmp" && mv "$2.tmp" "$2"
+}
+
 # This is based on the configure_child.sh script from
 # https://github.com/yevheniya-nosyk/imc2023-ede.
 #
@@ -177,13 +181,13 @@ for subdomain in ${subdomains[@]}; do
 
     # Set the ZSK Zone Key flag to 0
     if [[ $subdomain = "no-dnskey-256" ]]; then
-        sed -i "s/DNSKEY.*256.*3.*8/DNSKEY	0 3 8/g" $output_dir/db.$zone.signed
+        sed_inplace "s/DNSKEY.*256.*3.*8/DNSKEY	0 3 8/g" $output_dir/db.$zone.signed
     # Set the KSK Zone Key flag to 0
     elif [[ $subdomain = "no-dnskey-257" ]]; then
-        sed -i "s/DNSKEY.*257.*3.*8/DNSKEY	0 3 8/g" $output_dir/db.$zone.signed
+        sed_inplace "s/DNSKEY.*257.*3.*8/DNSKEY	0 3 8/g" $output_dir/db.$zone.signed
     elif [[ $subdomain = "no-dnskey-256-257" ]]; then
-        sed -i "s/DNSKEY.*256.*3.*8/DNSKEY	0 3 8/g" $output_dir/db.$zone.signed
-        sed -i "s/DNSKEY.*257.*3.*8/DNSKEY	0 3 8/g" $output_dir/db.$zone.signed
+        sed_inplace "s/DNSKEY.*256.*3.*8/DNSKEY	0 3 8/g" $output_dir/db.$zone.signed
+        sed_inplace "s/DNSKEY.*257.*3.*8/DNSKEY	0 3 8/g" $output_dir/db.$zone.signed
     fi
 
     # Configure subdomains that manipulate DNSKEYs
@@ -193,36 +197,36 @@ for subdomain in ${subdomains[@]}; do
         # Find numbers of lines where the key is located
         line_start=$(grep -n 'DNSKEY.*256' $output_dir/db.$zone.signed | cut -f1 -d:)
         line_end=$(grep -n ' ZSK;' $output_dir/db.$zone.signed | cut -f1 -d:)
-        sed -i "${line_start},${line_end}d" $output_dir/db.$zone.signed
+        sed_inplace "${line_start},${line_end}d" $output_dir/db.$zone.signed
     # Edit the part of the ZSK
     elif [[ $subdomain = "bad-zsk" ]]; then
         # Find the first line with the ZSK
         line_key=$(grep -A 1 'DNSKEY.*256' $output_dir/db.$zone.signed | tail -1 | xargs )
         rand_substring=$(head -c 1000 /dev/urandom | sha1sum | cut -b 1-5)
         line_key_new=$rand_substring${line_key:5}
-        sed -i "s@$line_key@$line_key_new@g" $output_dir/db.$zone.signed
+        sed_inplace "s@$line_key@$line_key_new@g" $output_dir/db.$zone.signed
     # Set the wrong algorithm number for the ZSK
     elif [[ $subdomain = "bad-zsk-algo" ]]; then
-        sed -i "s/DNSKEY.*256.*3.*8/DNSKEY	256 3 7/g" $output_dir/db.$zone.signed
+        sed_inplace "s/DNSKEY.*256.*3.*8/DNSKEY	256 3 7/g" $output_dir/db.$zone.signed
     # Set the unassigned algorithm number for the ZSK
     elif [[ $subdomain = "unassigned-zsk-algo" ]]; then
-        sed -i "s/DNSKEY.*256.*3.*8/DNSKEY	256 3 100/g" $output_dir/db.$zone.signed
+        sed_inplace "s/DNSKEY.*256.*3.*8/DNSKEY	256 3 100/g" $output_dir/db.$zone.signed
     # Set the reserved algorithm number for the ZSK
     elif [[ $subdomain = "reserved-zsk-algo" ]]; then
-        sed -i "s/DNSKEY.*256.*3.*8/DNSKEY	256 3 200/g" $output_dir/db.$zone.signed
+        sed_inplace "s/DNSKEY.*256.*3.*8/DNSKEY	256 3 200/g" $output_dir/db.$zone.signed
     # Edit the part of the KSK
     elif [[ $subdomain = "bad-ksk" ]]; then
         # Find the first line with the KSK
         line_key=$(grep -A 1 'DNSKEY.*257' $output_dir/db.$zone.signed | tail -1 | xargs )
         rand_substring=$(head -c 1000 /dev/urandom | sha1sum | cut -b 1-5)
         line_key_new=$rand_substring${line_key:5}
-        sed -i "s@$line_key@$line_key_new@g" $output_dir/db.$zone.signed
+        sed_inplace "s@$line_key@$line_key_new@g" $output_dir/db.$zone.signed
     # Comment out the KSK DNSKEY
     elif [[ $subdomain = "no-ksk" ]]; then
         # Find numbers of lines where the key is located
         line_start=$(grep -n 'DNSKEY.*257' $output_dir/db.$zone.signed | cut -f1 -d:)
         line_end=$(grep -n ' KSK;' $output_dir/db.$zone.signed | cut -f1 -d:)
-        sed -i "${line_start},${line_end}d" $output_dir/db.$zone.signed
+        sed_inplace "${line_start},${line_end}d" $output_dir/db.$zone.signed
     fi
 
     # Configure subdomains that manipulate RRSIGs
@@ -236,7 +240,7 @@ for subdomain in ${subdomains[@]}; do
         line_rrsig_start_num=$((line_rrsig_middle-1))
         line_rrsig_end=$(tail -n +$line_rrsig_start_num $output_dir/db.$zone.signed | grep -m 1 ")")
         line_rrsig_end_num=$(grep -n "$line_rrsig_end" $output_dir/db.$zone.signed | cut -f1 -d:)
-        sed -i "${line_rrsig_start_num},${line_rrsig_end_num}d" $output_dir/db.$zone.signed
+        sed_inplace "${line_rrsig_start_num},${line_rrsig_end_num}d" $output_dir/db.$zone.signed
     # Remove both DNSKEY signatures
     elif [[ $subdomain = "no-rrsig-dnskey" ]]; then
         # First delete the signature over the KSK
@@ -246,12 +250,12 @@ for subdomain in ${subdomains[@]}; do
         line_rrsig_start_num=$((line_rrsig_middle-1))
         line_rrsig_end=$(tail -n +$line_rrsig_start_num $output_dir/db.$zone.signed | grep -m 1 ")")
         line_rrsig_end_num=$(grep -n "$line_rrsig_end" $output_dir/db.$zone.signed | cut -f1 -d:)
-        sed -i "${line_rrsig_start_num},${line_rrsig_end_num}d" $output_dir/db.$zone.signed
+        sed_inplace "${line_rrsig_start_num},${line_rrsig_end_num}d" $output_dir/db.$zone.signed
         # Next delete the signature over the ZSK
-        line_rrsig_start_num=$(grep -n "RRSIG.*DNSKEY.*8.*3.*[0-9]\+" $output_dir/db.$zone.signed | cut -f1 -d:)
+        line_rrsig_start_num=$(grep -nE "RRSIG.*DNSKEY.*8.*3.*[0-9]+" $output_dir/db.$zone.signed | cut -f1 -d:)
         line_rrsig_end=$(tail -n +$line_rrsig_start_num $output_dir/db.$zone.signed | grep -m 1 ")")
         line_rrsig_end_num=$(grep -n "$line_rrsig_end" $output_dir/db.$zone.signed | cut -f1 -d:)
-        sed -i "${line_rrsig_start_num},${line_rrsig_end_num}d" $output_dir/db.$zone.signed
+        sed_inplace "${line_rrsig_start_num},${line_rrsig_end_num}d" $output_dir/db.$zone.signed
     # Edit the signature over the KSK
     elif [[ $subdomain = "bad-rrsig-ksk" ]]; then
         # Find the ID of the key signing key
@@ -260,7 +264,7 @@ for subdomain in ${subdomains[@]}; do
         line_rrsig=$(grep -A2 'RRSIG.*DNSKEY.*8.*3' $output_dir/db.$zone.signed | grep -A1 ".*${ksk_id}.*" | tail -1 | xargs)
         rand_substring=$(head -c 1000 /dev/urandom | sha1sum | cut -b 1-5)
         line_rrsig_new=$rand_substring${line_rrsig:5}
-        sed -i "s@$line_rrsig@$line_rrsig_new@g" $output_dir/db.$zone.signed
+        sed_inplace "s@$line_rrsig@$line_rrsig_new@g" $output_dir/db.$zone.signed
     # Edit both DNSKEY RRSIGs
     elif [[ $subdomain = "bad-rrsig-dnskey" ]]; then
         # Find the ID of the key signing key
@@ -271,19 +275,19 @@ for subdomain in ${subdomains[@]}; do
         rand_substring=$(head -c 1000 /dev/urandom | sha1sum | cut -b 1-5)
         line_ksk_rrsig=$(grep -A2 'RRSIG.*DNSKEY.*8.*3' $output_dir/db.$zone.signed | grep -A1 ".*${ksk_id}.*" | tail -1 | xargs)
         line_ksk_rrsig_new=$rand_substring${line_ksk_rrsig:5}
-        sed -i "s@$line_ksk_rrsig@$line_ksk_rrsig_new@g" $output_dir/db.$zone.signed
+        sed_inplace "s@$line_ksk_rrsig@$line_ksk_rrsig_new@g" $output_dir/db.$zone.signed
         # Edit the ZSK signature
         line_zsk_rrsig=$(grep -A2 'RRSIG.*DNSKEY.*8.*3' $output_dir/db.$zone.signed | grep -A1 ".*${zsk_id}.*" | tail -1 | xargs)
         line_zsk_rrsig_new=$rand_substring${line_zsk_rrsig:5}
-        sed -i "s@$line_zsk_rrsig@$line_zsk_rrsig_new@g" $output_dir/db.$zone.signed
+        sed_inplace "s@$line_zsk_rrsig@$line_zsk_rrsig_new@g" $output_dir/db.$zone.signed
     # Manipulate RRSIGs
     elif [[ $subdomain = "rrsig-exp-a" ]]; then
         # Find line number with a signature over A RRset
-        sig_start_line=$(grep -n "RRSIG\sA 8 3" $output_dir/db.$zone.signed | cut -f1 -d:)
+        sig_start_line=$(grep -n "RRSIG[[:space:]]A 8 3" $output_dir/db.$zone.signed | cut -f1 -d:)
         sig_dates_line=$((sig_start_line+1))
         # Get current timestamps
-        expiry_date=$(awk "NR==$sig_dates_line" $output_dir/db.$zone.signed | grep -oP "\d{14}" | head -1)
-        start_date=$(awk "NR==$sig_dates_line" $output_dir/db.$zone.signed | grep -oP "\d{14}" | tail -1)
+        expiry_date=$(awk "NR==$sig_dates_line" $output_dir/db.$zone.signed | grep -oE "[0-9]{14}" | head -1)
+        start_date=$(awk "NR==$sig_dates_line" $output_dir/db.$zone.signed | grep -oE "[0-9]{14}" | tail -1)
         # Compute the last year
         this_year=$(date +'%Y')
         last_year=$((this_year-1))
@@ -291,15 +295,15 @@ for subdomain in ${subdomains[@]}; do
         expiry_date_new="$(echo $last_year)$(echo $expiry_date | cut -c 5-)"
         start_date_new="$(echo $last_year)$(echo $start_date | cut -c 5-)"
         # Replace
-        sed -i "${sig_dates_line}s/$expiry_date/$expiry_date_new/" $output_dir/db.$zone.signed
-        sed -i "${sig_dates_line}s/$start_date/$start_date_new/" $output_dir/db.$zone.signed
+        sed_inplace "${sig_dates_line}s/$expiry_date/$expiry_date_new/" $output_dir/db.$zone.signed
+        sed_inplace "${sig_dates_line}s/$start_date/$start_date_new/" $output_dir/db.$zone.signed
     elif [[ $subdomain = "rrsig-not-yet-a" ]]; then
         # Find line number with a signature over A RRset
-        sig_start_line=$(grep -n "RRSIG\sA 8 3" $output_dir/db.$zone.signed | cut -f1 -d:)
+        sig_start_line=$(grep -n "RRSIG[[:space:]]A 8 3" $output_dir/db.$zone.signed | cut -f1 -d:)
         sig_dates_line=$((sig_start_line+1))
         # Get current timestamps
-        expiry_date=$(awk "NR==$sig_dates_line" $output_dir/db.$zone.signed | grep -oP "\d{14}" | head -1)
-        start_date=$(awk "NR==$sig_dates_line" $output_dir/db.$zone.signed | grep -oP "\d{14}" | tail -1)
+        expiry_date=$(awk "NR==$sig_dates_line" $output_dir/db.$zone.signed | grep -oE "[0-9]{14}" | head -1)
+        start_date=$(awk "NR==$sig_dates_line" $output_dir/db.$zone.signed | grep -oE "[0-9]{14}" | tail -1)
         # Compute the next year
         this_year=$(date +'%Y')
         next_year=$((this_year+1))
@@ -308,15 +312,15 @@ for subdomain in ${subdomains[@]}; do
         expiry_date_new="$(echo $in_two_years)$(echo $expiry_date | cut -c 5-)"
         start_date_new="$(echo $next_year)$(echo $start_date | cut -c 5-)"
         # Replace
-        sed -i "${sig_dates_line}s/$expiry_date/$expiry_date_new/" $output_dir/db.$zone.signed
-        sed -i "${sig_dates_line}s/$start_date/$start_date_new/" $output_dir/db.$zone.signed
+        sed_inplace "${sig_dates_line}s/$expiry_date/$expiry_date_new/" $output_dir/db.$zone.signed
+        sed_inplace "${sig_dates_line}s/$start_date/$start_date_new/" $output_dir/db.$zone.signed
     elif [[ $subdomain = "rrsig-not-yet-all" ]]; then
         # Find line number with a signature over A RRset
-        sig_start_line=$(grep -n "RRSIG\sA 8 3" $output_dir/db.$zone.signed | cut -f1 -d:)
+        sig_start_line=$(grep -n "RRSIG[[:space:]]A 8 3" $output_dir/db.$zone.signed | cut -f1 -d:)
         sig_dates_line=$((sig_start_line+1))
         # Get current timestamps
-        expiry_date=$(awk "NR==$sig_dates_line" $output_dir/db.$zone.signed | grep -oP "\d{14}" | head -1)
-        start_date=$(awk "NR==$sig_dates_line" $output_dir/db.$zone.signed | grep -oP "\d{14}" | tail -1)
+        expiry_date=$(awk "NR==$sig_dates_line" $output_dir/db.$zone.signed | grep -oE "[0-9]{14}" | head -1)
+        start_date=$(awk "NR==$sig_dates_line" $output_dir/db.$zone.signed | grep -oE "[0-9]{14}" | tail -1)
         # Compute the next year
         this_year=$(date +'%Y')
         next_year=$((this_year+1))
@@ -325,15 +329,15 @@ for subdomain in ${subdomains[@]}; do
         expiry_date_new="$(echo $in_two_years)$(echo $expiry_date | cut -c 5-)"
         start_date_new="$(echo $next_year)$(echo $start_date | cut -c 5-)"
         # Replace all the signatures
-        sed -i "s/$expiry_date/$expiry_date_new/g" $output_dir/db.$zone.signed
-        sed -i "s/$start_date/$start_date_new/g" $output_dir/db.$zone.signed
+        sed_inplace "s/$expiry_date/$expiry_date_new/g" $output_dir/db.$zone.signed
+        sed_inplace "s/$start_date/$start_date_new/g" $output_dir/db.$zone.signed
     elif [[ $subdomain = "rrsig-exp-before-all" ]]; then
         # Find line number with a signature over A RRset
-        sig_start_line=$(grep -n "RRSIG\sA 8 3" $output_dir/db.$zone.signed | cut -f1 -d:)
+        sig_start_line=$(grep -n "RRSIG[[:space:]]A 8 3" $output_dir/db.$zone.signed | cut -f1 -d:)
         sig_dates_line=$((sig_start_line+1))
         # Get current timestamps
-        expiry_date=$(awk "NR==$sig_dates_line" $output_dir/db.$zone.signed | grep -oP "\d{14}" | head -1)
-        start_date=$(awk "NR==$sig_dates_line" $output_dir/db.$zone.signed | grep -oP "\d{14}" | tail -1)
+        expiry_date=$(awk "NR==$sig_dates_line" $output_dir/db.$zone.signed | grep -oE "[0-9]{14}" | head -1)
+        start_date=$(awk "NR==$sig_dates_line" $output_dir/db.$zone.signed | grep -oE "[0-9]{14}" | tail -1)
         # Compute various years
         this_year=$(date +'%Y')
         before_2_years=$((this_year-2))
@@ -342,15 +346,15 @@ for subdomain in ${subdomains[@]}; do
         expiry_date_new="$(echo $before_2_years)$(echo $expiry_date | cut -c 5-)"
         start_date_new="$(echo $after_2_years)$(echo $start_date | cut -c 5-)"
         # Replace all the signatures
-        sed -i "s/$expiry_date/$expiry_date_new/g" $output_dir/db.$zone.signed
-        sed -i "s/$start_date/$start_date_new/g" $output_dir/db.$zone.signed
+        sed_inplace "s/$expiry_date/$expiry_date_new/g" $output_dir/db.$zone.signed
+        sed_inplace "s/$start_date/$start_date_new/g" $output_dir/db.$zone.signed
      elif [[ $subdomain = "rrsig-exp-before-a" ]]; then
         # Find line number with a signature over A RRset
-        sig_start_line=$(grep -n "RRSIG\sA 8 3" $output_dir/db.$zone.signed | cut -f1 -d:)
+        sig_start_line=$(grep -n "RRSIG[[:space:]]A 8 3" $output_dir/db.$zone.signed | cut -f1 -d:)
         sig_dates_line=$((sig_start_line+1))
         # Get current timestamps
-        expiry_date=$(awk "NR==$sig_dates_line" $output_dir/db.$zone.signed | grep -oP "\d{14}" | head -1)
-        start_date=$(awk "NR==$sig_dates_line" $output_dir/db.$zone.signed | grep -oP "\d{14}" | tail -1)
+        expiry_date=$(awk "NR==$sig_dates_line" $output_dir/db.$zone.signed | grep -oE "[0-9]{14}" | head -1)
+        start_date=$(awk "NR==$sig_dates_line" $output_dir/db.$zone.signed | grep -oE "[0-9]{14}" | tail -1)
         # Compute various years
         this_year=$(date +'%Y')
         before_2_years=$((this_year-2))
@@ -359,20 +363,20 @@ for subdomain in ${subdomains[@]}; do
         expiry_date_new="$(echo $before_2_years)$(echo $expiry_date | cut -c 5-)"
         start_date_new="$(echo $after_2_years)$(echo $start_date | cut -c 5-)"
         # Replace
-        sed -i "${sig_dates_line}s/$expiry_date/$expiry_date_new/" $output_dir/db.$zone.signed
-        sed -i "${sig_dates_line}s/$start_date/$start_date_new/" $output_dir/db.$zone.signed
+        sed_inplace "${sig_dates_line}s/$expiry_date/$expiry_date_new/" $output_dir/db.$zone.signed
+        sed_inplace "${sig_dates_line}s/$start_date/$start_date_new/" $output_dir/db.$zone.signed
     elif [[ $subdomain = "rrsig-no-a" ]]; then
-        line_rrsig_start_num=$(grep -n "RRSIG\sA\s8\s3" $output_dir/db.$zone.signed | cut -f1 -d:)
+        line_rrsig_start_num=$(grep -n "RRSIG[[:space:]]A[[:space:]]8[[:space:]]3" $output_dir/db.$zone.signed | cut -f1 -d:)
         line_rrsig_end=$(tail -n +$line_rrsig_start_num $output_dir/db.$zone.signed | grep -m 1 ")")
         line_rrsig_end_num=$(grep -n "$line_rrsig_end" $output_dir/db.$zone.signed | cut -f1 -d:)
-        sed -i "${line_rrsig_start_num},${line_rrsig_end_num}d" $output_dir/db.$zone.signed
+        sed_inplace "${line_rrsig_start_num},${line_rrsig_end_num}d" $output_dir/db.$zone.signed
     elif [[ $subdomain = "rrsig-no-all" ]]; then
         while grep "0.*RRSIG.*" $output_dir/db.$zone.signed > /dev/null; do
             # Delete signatures one by one
             line_rrsig_start_num=$(grep -n "0.*RRSIG.*" $output_dir/db.$zone.signed | head -1 | cut -f1 -d:)
             line_rrsig_end=$(tail -n +$line_rrsig_start_num $output_dir/db.$zone.signed | grep -m 1 ")")
             line_rrsig_end_num=$(grep -n "$line_rrsig_end" $output_dir/db.$zone.signed | cut -f1 -d:)
-            sed -i "${line_rrsig_start_num},${line_rrsig_end_num}d" $output_dir/db.$zone.signed
+            sed_inplace "${line_rrsig_start_num},${line_rrsig_end_num}d" $output_dir/db.$zone.signed
         done
     fi
 
@@ -386,62 +390,62 @@ for subdomain in ${subdomains[@]}; do
             line_start_num=$(grep -n "IN.*NSEC3.*" $output_dir/db.$zone.signed | head -1 | cut -f1 -d:)
             line_end=$(tail -n +$line_start_num $output_dir/db.$zone.signed | grep -m 1 ")")
             line_end_num=$(grep -n "$line_end" $output_dir/db.$zone.signed | cut -f1 -d:)
-            sed -i "${line_start_num},${line_end_num}d" $output_dir/db.$zone.signed
+            sed_inplace "${line_start_num},${line_end_num}d" $output_dir/db.$zone.signed
         done
     elif [[ $subdomain = "bad-nsec3param-salt" ]]; then
         # Find NSEC3PARAM line number
-        nsec3param_line=$(grep -n "0\sNSEC3PARAM" $output_dir/db.$zone.signed | cut -f1 -d:)
+        nsec3param_line=$(grep -n "0[[:space:]]NSEC3PARAM" $output_dir/db.$zone.signed | cut -f1 -d:)
         # Find the salt value
-        nsec3param_salt=$(grep "0\sNSEC3PARAM" $output_dir/db.$zone.signed | awk '{print $NF}')
+        nsec3param_salt=$(grep "0[[:space:]]NSEC3PARAM" $output_dir/db.$zone.signed | awk '{print $NF}')
         # Update the salt value
         # Change hashed subdomains
         nsec3param_salt_new="573461ade8fcdabb"
-        sed -i "${nsec3param_line}s/$nsec3param_salt/$nsec3param_salt_new/" $output_dir/db.$zone.signed
+        sed_inplace "${nsec3param_line}s/$nsec3param_salt/$nsec3param_salt_new/" $output_dir/db.$zone.signed
     elif [[ $subdomain = "bad-nsec3-rrsig" ]]; then
         rand_substring=$(head -c 1000 /dev/urandom | sha1sum | cut -b 1-5)
-        for rrsig in $(grep -n "RRSIG.*NSEC3\s8" $output_dir/db.$zone.signed | cut -f1 -d:); do
+        for rrsig in $(grep -n "RRSIG.*NSEC3[[:space:]]8" $output_dir/db.$zone.signed | cut -f1 -d:); do
             line_rrsig_start_num=$rrsig
             line_rrsig_end=$(tail -n +$line_rrsig_start_num $output_dir/db.$zone.signed | grep ")" | head -1 | xargs)
             line_rrsig_end_num=$(grep -n "$line_rrsig_end" $output_dir/db.$zone.signed | cut -f1 -d:)
             line_rrsig_end_new=$rand_substring${line_rrsig_end:5}
-            sed -i "s@$line_rrsig_end@$line_rrsig_end_new@g" $output_dir/db.$zone.signed
+            sed_inplace "s@$line_rrsig_end@$line_rrsig_end_new@g" $output_dir/db.$zone.signed
         done
     # Remove NSEC3 RRSIG records
     elif [[ $subdomain = "nsec3-rrsig-missing" ]]; then
-        while grep "RRSIG.*NSEC3\s8" $output_dir/db.$zone.signed > /dev/null; do
+        while grep "RRSIG.*NSEC3[[:space:]]8" $output_dir/db.$zone.signed > /dev/null; do
             # Delete signatures one by one
-            line_rrsig_start_num=$(grep -n "RRSIG.*NSEC3\s8" $output_dir/db.$zone.signed | head -1 | cut -f1 -d:)
+            line_rrsig_start_num=$(grep -n "RRSIG.*NSEC3[[:space:]]8" $output_dir/db.$zone.signed | head -1 | cut -f1 -d:)
             line_rrsig_end=$(tail -n +$line_rrsig_start_num $output_dir/db.$zone.signed | grep -m 1 ")")
             line_rrsig_end_num=$(grep -n "$line_rrsig_end" $output_dir/db.$zone.signed | cut -f1 -d:)
-            sed -i "${line_rrsig_start_num},${line_rrsig_end_num}d" $output_dir/db.$zone.signed
+            sed_inplace "${line_rrsig_start_num},${line_rrsig_end_num}d" $output_dir/db.$zone.signed
         done
     # Make wrong NSEC3 records
     elif [[ $subdomain = "bad-nsec3-hash" ]]; then
         # Locate NSEC3 records
-        nsec3_domain_1=$(grep ".$zone.\s[0-9]\+\sIN\sNSEC3" $output_dir/db.$zone.signed | head -1 | awk '{print $1}')
-        nsec3_domain_2=$(grep ".$zone.\s[0-9]\+\sIN\sNSEC3" $output_dir/db.$zone.signed | tail -1 | awk '{print $1}')
+        nsec3_domain_1=$(grep -E ".$zone.[[:space:]][0-9]+[[:space:]]IN[[:space:]]NSEC3" $output_dir/db.$zone.signed | head -1 | awk '{print $1}')
+        nsec3_domain_2=$(grep -E ".$zone.[[:space:]][0-9]+[[:space:]]IN[[:space:]]NSEC3" $output_dir/db.$zone.signed | tail -1 | awk '{print $1}')
         # Change hashed subdomains
         rand_substring=$(head -c 1000 /dev/urandom | sha1sum | cut -b 1-3 | tr '[:lower:]' '[:upper:]')
         new_nsec3_domain_1=$rand_substring${nsec3_domain_1:3}
         new_nsec3_domain_2=$rand_substring${nsec3_domain_2:3}
         # Replace in the zone file
-        sed -i "s/$nsec3_domain_1/$new_nsec3_domain_1/g" $output_dir/db.$zone.signed
-        sed -i "s/$nsec3_domain_2/$new_nsec3_domain_2/g" $output_dir/db.$zone.signed
+        sed_inplace "s/$nsec3_domain_1/$new_nsec3_domain_1/g" $output_dir/db.$zone.signed
+        sed_inplace "s/$nsec3_domain_2/$new_nsec3_domain_2/g" $output_dir/db.$zone.signed
     # Make wrong Next Hashed Owner Name field in NSEC3
     elif [[ $subdomain = "bad-nsec3-next" ]]; then
         # Find NSEC3 hashes
-        nsec3_hash_1=$(grep ".$zone.\s[0-9]\+\sIN\sNSEC3" $output_dir/db.$zone.signed | head -1 | awk '{print $1}' | awk -F'.' '{print $1}')
-        nsec3_hash_2=$(grep ".$zone.\s[0-9]\+\sIN\sNSEC3" $output_dir/db.$zone.signed | tail -1 | awk '{print $1}' | awk -F'.' '{print $1}')
+        nsec3_hash_1=$(grep -E ".$zone.[[:space:]][0-9]+[[:space:]]IN[[:space:]]NSEC3" $output_dir/db.$zone.signed | head -1 | awk '{print $1}' | awk -F'.' '{print $1}')
+        nsec3_hash_2=$(grep -E ".$zone.[[:space:]][0-9]+[[:space:]]IN[[:space:]]NSEC3" $output_dir/db.$zone.signed | tail -1 | awk '{print $1}' | awk -F'.' '{print $1}')
         # Change next hashed owners
         rand_substring=$(head -c 1000 /dev/urandom | sha1sum | cut -b 1-3 | tr '[:lower:]' '[:upper:]')
         nsec3_hash_1_new=$rand_substring${nsec3_hash_1:3}
         nsec3_hash_2_new=$rand_substring${nsec3_hash_2:3}
         # Replace in the zone file
-        sed -i "s/$nsec3_hash_1$/$nsec3_hash_1_new/g" $output_dir/db.$zone.signed
-        sed -i "s/$nsec3_hash_2$/$nsec3_hash_2_new/g" $output_dir/db.$zone.signed
+        sed_inplace "s/$nsec3_hash_1$/$nsec3_hash_1_new/g" $output_dir/db.$zone.signed
+        sed_inplace "s/$nsec3_hash_2$/$nsec3_hash_2_new/g" $output_dir/db.$zone.signed
     # Remove NSEC3PARAM records
     elif [[ $subdomain = "nsec3param-missing" ]]; then
-        sed -i '/NSEC3PARAM.*1/d' $output_dir/db.$zone.signed
+        sed_inplace '/NSEC3PARAM.*1/d' $output_dir/db.$zone.signed
     # Remove both NSEC3 and NSEC3PARAM records
     elif [[ $subdomain = "no-nsec3param-nsec3" ]]; then
         # Delete NSEC3 records one by one
@@ -449,10 +453,10 @@ for subdomain in ${subdomains[@]}; do
             line_start_num=$(grep -n "IN.*NSEC3.*" $output_dir/db.$zone.signed | head -1 | cut -f1 -d:)
             line_end=$(tail -n +$line_start_num $output_dir/db.$zone.signed | grep -m 1 ")")
             line_end_num=$(grep -n "$line_end" $output_dir/db.$zone.signed | cut -f1 -d:)
-            sed -i "${line_start_num},${line_end_num}d" $output_dir/db.$zone.signed
+            sed_inplace "${line_start_num},${line_end_num}d" $output_dir/db.$zone.signed
         done
         # Delete the NSEC3PARAM resource record
-        sed -i '/NSEC3PARAM.*1/d' $output_dir/db.$zone.signed
+        sed_inplace '/NSEC3PARAM.*1/d' $output_dir/db.$zone.signed
     fi
 
     # Configure subdomains that manipulate DS resource records
@@ -460,27 +464,27 @@ for subdomain in ${subdomains[@]}; do
     # Start by removing DS records with the SHA-1 digest algorithm, to keep
     # them from interfering with the effects of crafted DS records
     if [[ $subdomain != "unsigned" ]]; then
-        sed -i '/8 1 /d' dsset-$zone.
+        sed_inplace '/8 1 /d' dsset-$zone.
     fi
 
     # Change the key tag to 0000 in DS record for "ds-bad-tag" subdomain
     if [[ $subdomain = "ds-bad-tag" ]]; then
-        sed -i 's/DS.* 8 2/DS 0000 8 2/g' dsset-$zone.
+        sed_inplace 's/DS.* 8 2/DS 0000 8 2/g' dsset-$zone.
     # Set a different DNSKEY algorithm (8 -> 7)
     elif [[ $subdomain = "ds-bad-key-algo" ]]; then
-        sed -i 's/ 8 2/ 7 2/g' dsset-$zone.
+        sed_inplace 's/ 8 2/ 7 2/g' dsset-$zone.
     # Set an unassigned DNSKEY algorithm (8 -> 100)
     elif [[ $subdomain = "ds-unassigned-key-algo" ]]; then
-        sed -i 's/ 8 2/ 100 2/g' dsset-$zone.
+        sed_inplace 's/ 8 2/ 100 2/g' dsset-$zone.
     # Set an unassigned digest algorithm (2 -> 100)
     elif [[ $subdomain = "ds-unassigned-digest-algo" ]]; then
-        sed -i 's/ 8 2/ 8 100/g' dsset-$zone.
+        sed_inplace 's/ 8 2/ 8 100/g' dsset-$zone.
     # Set a reserved DNSKEY algorithm (8 -> 200)
     elif [[ $subdomain = "ds-reserved-key-algo" ]]; then
-        sed -i 's/ 8 2/ 200 2/g' dsset-$zone.
+        sed_inplace 's/ 8 2/ 200 2/g' dsset-$zone.
     # Change the digest value
     elif [[ $subdomain = "ds-bogus-digest-value" ]]; then
-        sed -i "s/ 8 2.*/ 8 2 $(echo -n 'I am not a real DNSKEY digest' | sha256sum | cut -d' ' -f1)/" dsset-$zone.
+        sed_inplace "s/ 8 2.*/ 8 2 $(printf '%s' 'I am not a real DNSKEY digest' | sha256sum | cut -d' ' -f1)/" dsset-$zone.
     fi
 
     # Once all the domain names are configured, we need to correctly
