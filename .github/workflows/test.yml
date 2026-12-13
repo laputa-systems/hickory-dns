@@ -35,15 +35,17 @@ jobs:
     env:
       RUST_LOG: trace
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        with:
+          toolchain: stable
 
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@v2.90.4
         with:
           tool: just@${{ env.JUST_VERSION }}
 
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@v2.90.4
         with:
           tool: cargo-workspaces@${{ env.CARGO_WS_VERSION }}
 
@@ -59,10 +61,11 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
+          toolchain: stable
           targets: wasm32-wasip1
 
       - name: check
@@ -74,13 +77,14 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
-      - uses: dtolnay/rust-toolchain@nightly
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
+          toolchain: nightly
           components: llvm-tools-preview
 
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@v2.90.4
         with:
           tool: just@${{ env.JUST_VERSION }}
 
@@ -125,15 +129,17 @@ jobs:
     env:
       RUST_LOG: trace
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        with:
+          toolchain: stable
 
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@v2.90.4
         with:
           tool: just@${{ env.JUST_VERSION }}
 
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@v2.90.4
         with:
           tool: cargo-workspaces@${{ env.CARGO_WS_VERSION }}
 
@@ -152,9 +158,11 @@ jobs:
           - 3
           - 4
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        with:
+          toolchain: stable
 
       - name: cargo install cargo-all-features
         uses: baptiste0928/cargo-install@v3
@@ -175,17 +183,17 @@ jobs:
       matrix:
         version: ["1.88", beta, "nightly-2026-10-01"]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
-      - uses: dtolnay/rust-toolchain@master
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
           toolchain: ${{ matrix.version }}
 
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@v2.90.4
         with:
           tool: just@${{ env.JUST_VERSION }}
 
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@v2.90.4
         with:
           tool: cargo-workspaces@${{ env.CARGO_WS_VERSION }}
 
@@ -202,11 +210,11 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
       # not using the cargo cache here, since this differs significantly
       - name: cargo-all cache
-        uses: actions/cache@v6
+        uses: actions/cache@v6.1.0
         with:
           path: ~/.cargo
           key: ${{ runner.os }}-cargo-all-${{ hashFiles('**/Cargo.toml') }}-${{ hashFiles('**/Cargo.lock') }}
@@ -215,16 +223,16 @@ jobs:
             ${{ runner.os }}-cargo-all
             ${{ runner.os }}-cargo
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
           toolchain: stable
           components: rustfmt, clippy
 
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@v2.90.4
         with:
           tool: just@${{ env.JUST_VERSION }}
 
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@v2.90.4
         with:
           tool: cargo-workspaces@${{ env.CARGO_WS_VERSION }}
 
@@ -246,16 +254,18 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        with:
+          toolchain: stable
 
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@v2.90.4
         with:
           tool: just@${{ env.JUST_VERSION }}
 
       - name: target/bind cache
-        uses: actions/cache@v6
+        uses: actions/cache@v6.1.0
         with:
           path: target/bind
           key: ${{ runner.os }}-bind-${{ hashFiles('**/justfile') }}
@@ -270,16 +280,18 @@ jobs:
   no-std-proto:
     runs-on: ubuntu-latest
     steps:
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        with:
+          toolchain: stable
 
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@v2.90.4
         with:
           tool: just@${{ env.JUST_VERSION }}
 
       - name: Add aarch64-unknown-none target
         run: rustup target add aarch64-unknown-none
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
       - name: Build proto crate for aarch64-unknown-none
         run: just proto-aarch64-none
@@ -294,14 +306,16 @@ jobs:
           - x86_64-linux-android
     steps:
       - name: Checkout sources
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Install rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        with:
+          toolchain: stable
 
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@v2.90.4
         with:
           tool: just@${{ env.JUST_VERSION }}
 
