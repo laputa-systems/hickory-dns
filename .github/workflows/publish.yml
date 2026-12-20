@@ -14,15 +14,15 @@ jobs:
     name: publish
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@v7.0.1
 
     - uses: dtolnay/rust-toolchain@stable
 
-    - uses: taiki-e/install-action@v2
+    - uses: taiki-e/install-action@v2.90.19
       with:
         tool: just@${{ env.JUST_VERSION }}
 
-    - uses: taiki-e/install-action@v2
+    - uses: taiki-e/install-action@v2.90.19
       with:
         tool: cargo-workspaces@${{ env.CARGO_WS_VERSION }}
 

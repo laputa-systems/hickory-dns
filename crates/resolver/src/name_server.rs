@@ -2780,7 +2780,7 @@ mod mock_provider {
             // until completion.
             let waker = futures_util::task::noop_waker();
             let mut context = Context::from_waker(&waker);
-            std::pin::pin!(future);
+            let mut future = Box::pin(future);
 
             loop {
                 match future.as_mut().poll(&mut context) {

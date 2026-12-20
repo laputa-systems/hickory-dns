@@ -20,12 +20,8 @@ env:
   CARGO_WS_VERSION: "0.4.2"
 
 concurrency:
-  group: "${{ github.workflow }}-${{ github.head_ref || github.run_id }}"
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
-
-defaults:
-  run:
-    shell: bash -euo pipefail {0}
 
 jobs:
   ## Run all default oriented feature sets across all platforms.
@@ -45,11 +41,11 @@ jobs:
         with:
           toolchain: stable
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: just@${{ env.JUST_VERSION }}
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: cargo-workspaces@${{ env.CARGO_WS_VERSION }}
 
@@ -88,7 +84,7 @@ jobs:
           toolchain: nightly
           components: llvm-tools-preview
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: just@${{ env.JUST_VERSION }}
 
@@ -139,11 +135,11 @@ jobs:
         with:
           toolchain: stable
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: just@${{ env.JUST_VERSION }}
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: cargo-workspaces@${{ env.CARGO_WS_VERSION }}
 
@@ -193,11 +189,11 @@ jobs:
         with:
           toolchain: ${{ matrix.version }}
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: just@${{ env.JUST_VERSION }}
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: cargo-workspaces@${{ env.CARGO_WS_VERSION }}
 
@@ -232,11 +228,11 @@ jobs:
           toolchain: stable
           components: rustfmt, clippy
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: just@${{ env.JUST_VERSION }}
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: cargo-workspaces@${{ env.CARGO_WS_VERSION }}
 
@@ -264,7 +260,7 @@ jobs:
         with:
           toolchain: stable
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: just@${{ env.JUST_VERSION }}
 
@@ -288,7 +284,7 @@ jobs:
         with:
           toolchain: stable
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: just@${{ env.JUST_VERSION }}
 
@@ -319,7 +315,7 @@ jobs:
         with:
           toolchain: stable
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: just@${{ env.JUST_VERSION }}
 
