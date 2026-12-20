@@ -41,11 +41,11 @@ jobs:
         with:
           toolchain: stable
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: just@${{ env.JUST_VERSION }}
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: cargo-workspaces@${{ env.CARGO_WS_VERSION }}
 
@@ -84,7 +84,7 @@ jobs:
           toolchain: nightly
           components: llvm-tools-preview
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: just@${{ env.JUST_VERSION }}
 
@@ -135,11 +135,11 @@ jobs:
         with:
           toolchain: stable
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: just@${{ env.JUST_VERSION }}
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: cargo-workspaces@${{ env.CARGO_WS_VERSION }}
 
@@ -189,11 +189,11 @@ jobs:
         with:
           toolchain: ${{ matrix.version }}
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: just@${{ env.JUST_VERSION }}
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: cargo-workspaces@${{ env.CARGO_WS_VERSION }}
 
@@ -228,11 +228,11 @@ jobs:
           toolchain: stable
           components: rustfmt, clippy
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: just@${{ env.JUST_VERSION }}
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: cargo-workspaces@${{ env.CARGO_WS_VERSION }}
 
@@ -260,7 +260,7 @@ jobs:
         with:
           toolchain: stable
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: just@${{ env.JUST_VERSION }}
 
@@ -284,7 +284,7 @@ jobs:
         with:
           toolchain: stable
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: just@${{ env.JUST_VERSION }}
 
@@ -315,7 +315,7 @@ jobs:
         with:
           toolchain: stable
 
-      - uses: taiki-e/install-action@v2.90.4
+      - uses: taiki-e/install-action@v2.90.19
         with:
           tool: just@${{ env.JUST_VERSION }}
 
