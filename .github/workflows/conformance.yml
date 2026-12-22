@@ -16,7 +16,30 @@ env:
   JUST_VERSION: "1.59.0"
 
 jobs:
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 10
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || github.event.merge_group.base_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 .github/scripts/path_filter.py
+      - name: test workflow scripts
+        run: python3 .github/scripts/workflow_scripts_test.py
+
   everything:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -63,3 +86,18 @@ jobs:
         run: just ${{ matrix.suite }}
         env:
           BUILDX_BUILDER: ${{ steps.setup-buildx.outputs.name }}
+
+  all:
+    name: all
+    if: always()
+    permissions: {}
+    timeout-minutes: 5
+    needs:
+      - changes
+      - everything
+    runs-on: ubuntu-latest
+    steps:
+      - name: check results
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 .github/scripts/check_needs.py

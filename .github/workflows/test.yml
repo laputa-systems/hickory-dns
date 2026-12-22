@@ -24,10 +24,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 10
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || github.event.merge_group.base_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 .github/scripts/path_filter.py
+      - name: test workflow scripts
+        run: python3 .github/scripts/workflow_scripts_test.py
+
   ## Run all default oriented feature sets across all platforms.
   platform-matrix:
     name: platform
     runs-on: ${{ matrix.os }}
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     continue-on-error: true
     strategy:
       matrix:
@@ -59,6 +82,8 @@ jobs:
   wasm:
     name: wasm
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     continue-on-error: true
     steps:
       - uses: actions/checkout@v7.0.1
@@ -75,6 +100,8 @@ jobs:
   code-coverage:
     name: coverage
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     continue-on-error: true
     steps:
       - uses: actions/checkout@v7.0.1
@@ -107,6 +134,8 @@ jobs:
   exhaustive-features-matrix:
     name: exhaustive
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     continue-on-error: true
     strategy:
       matrix:
@@ -149,6 +178,8 @@ jobs:
   check-all-features-matrix:
     name: cargo-all-features
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     continue-on-error: true
     strategy:
       matrix:
@@ -178,6 +209,8 @@ jobs:
   past-future-matrix:
     name: past-future
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     continue-on-error: true
     strategy:
       matrix:
@@ -208,6 +241,8 @@ jobs:
   cleanliness:
     name: cleanliness
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     continue-on-error: true
     steps:
       - uses: actions/checkout@v7.0.1
@@ -252,6 +287,8 @@ jobs:
   compatibility:
     name: compatibility
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     continue-on-error: true
     steps:
       - uses: actions/checkout@v7.0.1
@@ -279,6 +316,8 @@ jobs:
   # Build on a no_std target
   no-std-proto:
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     steps:
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
@@ -299,6 +338,8 @@ jobs:
   cross:
     name: cross-target building
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     strategy:
       matrix:
         target:
@@ -327,3 +368,27 @@ jobs:
 
       - name: Test android implementation
         run: just cross-test ${{ matrix.target }} hickory-resolver
+
+  all:
+    name: all
+    if: always()
+    permissions: {}
+    timeout-minutes: 5
+    needs:
+      - changes
+      - platform-matrix
+      - wasm
+      - code-coverage
+      - exhaustive-features-matrix
+      - check-all-features-matrix
+      - past-future-matrix
+      - cleanliness
+      - compatibility
+      - no-std-proto
+      - cross
+    runs-on: ubuntu-latest
+    steps:
+      - name: check results
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 .github/scripts/check_needs.py
