@@ -18,6 +18,7 @@ on:
 env:
   JUST_VERSION: "1.59.0"
   CARGO_WS_VERSION: "0.4.2"
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
@@ -201,8 +202,15 @@ jobs:
           crate: cargo-all-features
           version: 1.12.0
 
+      # `cargo check` never links, so an empty archive stands in for the
+      # jemalloc C build. The platform jobs still build and link the real one.
+      - name: skip the jemalloc C build
+        run: touch "$RUNNER_TEMP/libjemalloc.a"
+
       - name: cargo check-all-features
-        run: cargo check-all-features --n-chunks 4 --chunk ${{ matrix.chunk }}
+        env:
+          JEMALLOC_OVERRIDE: ${{ runner.temp }}/libjemalloc.a
+        run: cargo check-all-features --n-chunks 4 --chunk-granularity feature --chunk ${{ matrix.chunk }}
 
   ## Check past and future versions
   ##   this enforces the minimum version of rust this project works with

@@ -18,52 +18,55 @@ COV_OUTPUT_DIR := join(justfile_directory(), "coverage")
 
 BIND_VER := "9.16.41"
 
-# Check, build, and test all crates with default features enabled
-default feature='' ignore='': (check feature ignore) (build feature ignore) (test feature ignore)
+# Build and test all crates with default features enabled
+default feature='' ignore='': (build feature ignore) (test feature ignore)
 
-# Check, build, and test all crates with all-features enabled
-all-features: (default "--all-features")
+# Build and test all crates with all-features enabled
+all-features: (default "--all-features") check-fuzz
 
-# Check, build, and test all crates with no-default-features
+# Build and test all crates with no-default-features
 no-default-features: (default "--no-default-features")
 
-# Check, build, and test all crates with no-default-features, but with std features enabled
-std: (default "--no-default-features" "--ignore=\\{hickory-proto\\}")
+# Build and test all crates with no-default-features, but with std features enabled
+std: (default "--no-default-features" "--ignore=\\{hickory-proto\\}") check-fuzz
     cargo {{MSRV}} test --locked --package hickory-proto --no-default-features --features="std"
 
-# Check, build, and test all crates with tls-aws-lc-rs enabled
+# Build and test all crates with tls-aws-lc-rs enabled
 tls-aws-lc-rs: (default "--features=tls-aws-lc-rs" "--ignore=\\{hickory-proto,test-support,test-server\\}")
 
-# Check, build, and test all crates with https-aws-lc-rs enabled
+# Build and test all crates with https-aws-lc-rs enabled
 https-aws-lc-rs: (default "--features=https-aws-lc-rs" "--ignore=\\{hickory-proto,test-support,test-server\\}")
 
-# Check, build, and test all crates with quic-aws-lc-rs enabled
+# Build and test all crates with quic-aws-lc-rs enabled
 quic-aws-lc-rs: (default "--features=quic-aws-lc-rs" "--ignore=\\{hickory-proto,test-support,test-server\\}")
 
-# Check, build, and test all crates with h3-aws-lc-rs enabled
+# Build and test all crates with h3-aws-lc-rs enabled
 h3-aws-lc-rs: (default "--features=h3-aws-lc-rs" "--ignore=\\{hickory-proto,test-support,test-server\\}")
 
-# Check, build, and test all crates with tls-ring enabled
+# Build and test all crates with tls-ring enabled
 tls-ring: (default "--features=tls-ring" "--ignore=\\{hickory-proto,test-support,test-server\\}")
 
-# Check, build, and test all crates with https-ring enabled
+# Build and test all crates with https-ring enabled
 https-ring: (default "--features=https-ring" "--ignore=\\{hickory-proto,test-support,test-server\\}")
 
-# Check, build, and test all crates with quic-ring enabled
+# Build and test all crates with quic-ring enabled
 quic-ring: (default "--features=quic-ring" "--ignore=\\{hickory-proto,test-support,test-server\\}")
 
-# Check, build, and test all crates with h3-ring enabled
+# Build and test all crates with h3-ring enabled
 h3-ring: (default "--features=h3-ring" "--ignore=\\{hickory-proto,test-support,test-server\\}")
 
-# Check, build, and test all crates with dnssec-aws-lc-rs enabled
+# Build and test all crates with dnssec-aws-lc-rs enabled
 dnssec-aws-lc-rs: (default "--features=dnssec-aws-lc-rs" "--ignore=\\{test-support,test-server\\}")
 
-# Check, build, and test all crates with dnssec-ring enabled
+# Build and test all crates with dnssec-ring enabled
 dnssec-ring: (default "--features=dnssec-ring" "--ignore=\\{test-support,test-server\\}")
 
 # Run check on all projects in the workspace
-check feature='' ignore='':
+check feature='' ignore='': && check-fuzz
     cargo ws exec {{ignore}} cargo {{MSRV}} check --locked --all-targets {{feature}}
+
+# Run check on the fuzz targets, which are outside the workspace
+check-fuzz:
     cargo {{MSRV}} check --manifest-path fuzz/Cargo.toml --locked --all-targets
 
 # Run build on all projects in the workspace
@@ -105,7 +108,7 @@ fmt:
     cargo fmt --manifest-path fuzz/Cargo.toml -- --check
 
 # Audit all dependencies
-audit: init-audit (check '--all-features')
+audit: init-audit
     cargo audit --deny warnings
     cargo audit --file fuzz/Cargo.lock --deny warnings
 
