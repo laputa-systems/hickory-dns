@@ -45,8 +45,10 @@ jobs:
       matrix:
         suite:
           - conformance-framework
-          - conformance-unbound
-          - conformance-bind
+          - conformance-unbound resolver::dnssec::scenarios
+          - conformance-unbound "--skip resolver::dnssec::scenarios"
+          - conformance-bind resolver::dnssec::scenarios
+          - conformance-bind "--skip resolver::dnssec::scenarios"
           - conformance-hickory
           - conformance-ignored
           - e2e-tests
