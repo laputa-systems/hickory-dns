@@ -56,6 +56,13 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
+        recipes: ["default --all-features", "check-fuzz test-docs"]
+        exclude:
+          - os: windows-latest
+            recipes: check-fuzz test-docs
+        include:
+          - os: windows-latest
+            recipes: check-fuzz
     env:
       RUST_LOG: trace
     steps:
@@ -73,12 +80,8 @@ jobs:
         with:
           tool: cargo-workspaces@${{ env.CARGO_WS_VERSION }}
 
-      - name: just all-features
-        run: just all-features
-
-      - name: just test-docs
-        if: ${{ !cancelled() && matrix.os != 'windows-latest' }}
-        run: just test-docs
+      - name: just ${{ matrix.recipes }}
+        run: just ${{ matrix.recipes }}
 
   wasm:
     name: wasm
