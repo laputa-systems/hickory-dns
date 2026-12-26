@@ -120,19 +120,12 @@ jobs:
           tool: just@${{ env.JUST_VERSION }}
 
       - name: cargo install cargo-llvm-cov
-        uses: baptiste0928/cargo-install@v3
+        uses: taiki-e/cache-cargo-install-action@v3.0.8
         with:
-          crate: cargo-llvm-cov
+          tool: cargo-llvm-cov
 
       - name: just coverage
         run: just coverage
-
-      - name: upload coverage
-        uses: codecov/codecov-action@v7
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          verbose: true
-          #files: coverage/hickory-dns-coverage.json
 
   ## Work through all of the variations of the different features, only on linux to save concurrent resources
   exhaustive-features-matrix:
@@ -200,10 +193,9 @@ jobs:
           toolchain: stable
 
       - name: cargo install cargo-all-features
-        uses: baptiste0928/cargo-install@v3
+        uses: taiki-e/cache-cargo-install-action@v3.0.8
         with:
-          crate: cargo-all-features
-          version: 1.12.0
+          tool: cargo-all-features@1.12.0
 
       # `cargo check` never links, so an empty archive stands in for the
       # jemalloc C build. The platform jobs still build and link the real one.
