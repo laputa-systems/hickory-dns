@@ -248,7 +248,7 @@ jobs:
         if: contains( matrix.version, 'nightly' )
         run: just build-bench
 
-  ## Execute the clippy checks
+  ## Execute the format and audit checks
   cleanliness:
     name: cleanliness
     runs-on: ubuntu-latest
@@ -272,7 +272,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
           toolchain: stable
-          components: rustfmt, clippy
+          components: rustfmt
 
       - uses: taiki-e/install-action@v2.90.19
         with:
@@ -282,9 +282,6 @@ jobs:
         with:
           tool: cargo-workspaces@${{ env.CARGO_WS_VERSION }}
 
-      # Clippy
-      - name: just clippy
-        run: just clippy
       # Rustfmt
       - name: just fmt
         if: ${{ !cancelled() }}

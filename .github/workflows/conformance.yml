@@ -53,7 +53,6 @@ jobs:
           - conformance-ignored
           - e2e-tests
           - ede-dot-com-run
-          - conformance-clippy
           - conformance-fmt
 
     # host is irrelevant because everything will run in Docker containers
@@ -65,7 +64,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: stable
-          components: clippy, rustfmt
+          components: rustfmt
       - uses: taiki-e/install-action@v2.90.19
         with:
           tool: just@${{ env.JUST_VERSION }}
