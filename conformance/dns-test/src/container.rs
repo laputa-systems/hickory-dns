@@ -4,8 +4,9 @@ use core::{fmt, str};
 use std::{
     env,
     ffi::OsStr,
-    fs,
+    fs::{self, Permissions},
     net::Ipv4Addr,
+    os::unix::fs::PermissionsExt,
     process::{self, ChildStderr, ChildStdout, Command, ExitStatus, Stdio},
     sync::{Arc, Once, atomic, atomic::AtomicUsize},
     thread::sleep,
@@ -297,10 +298,12 @@ impl Container {
     }
 
     pub fn cp_bytes(&self, path_in_container: &str, file_contents: &[u8]) -> Result<(), Error> {
-        const CHMOD_RW_EVERYONE: &str = "666";
+        const RW_EVERYONE: u32 = 0o666;
 
         let mut temp_file = NamedTempFile::new()?;
         fs::write(&mut temp_file, file_contents)?;
+        // `docker cp` keeps the mode of the source file.
+        fs::set_permissions(temp_file.path(), Permissions::from_mode(RW_EVERYONE))?;
 
         let src_path = temp_file.path().display().to_string();
         let dest_path = format!("{}:{path_in_container}", self.inner.id);
@@ -308,8 +311,6 @@ impl Container {
         let mut command = Command::new("docker");
         command.args(["cp", &src_path, &dest_path]);
         checked_output(&mut command)?;
-
-        self.status_ok(&["chmod", CHMOD_RW_EVERYONE, path_in_container])?;
 
         Ok(())
     }
