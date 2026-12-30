@@ -11,6 +11,7 @@ on:
     # paths-ignore:
     #   - "conformance/**"
   pull_request:
+    paths-ignore: [work/**, .github/workflows/fleet-policy.yml]
   merge_group:
   schedule:
     - cron: "0 3 * * 4"
