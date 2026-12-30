@@ -13,6 +13,8 @@ workflows:
         - 'docker/setup-buildx-action@v4.4.1'
         - 'dtolnay/rust-toolchain@master'
         - 'taiki-e/install-action@v2.90.19'
+    '.github/workflows/fleet-policy.yml':
+        - 'actions/checkout@v7.0.1'
     '.github/workflows/publish.yml':
         - 'actions/checkout@v7.0.1'
         - 'dtolnay/rust-toolchain@stable'
